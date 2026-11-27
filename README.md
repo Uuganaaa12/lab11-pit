@@ -84,3 +84,32 @@ mvn test-compile org.pitest:pitest-maven:mutationCoverage 2>&1 | tee results/pit
 ```
 
 27% -> 71%. "replaced return value", subtraction, switch, 51-р мөрийн зөрчлийн мутантууд бүгд үхсэн. Үлдсэн 18 нь бүгд зааг: 20, 23-26, 48, 52-54-р мөрийн boundary, мөн 48-р мөрийн `gpa < 0`, 52-53-р мөрийн нэг талын нөхцөл (жишээ нь кредитийн шалгалт) алгасагдсан "with true" мутантууд. Тестийн оролтууд заагаас хол (3.9/16, 3.5/13) учраас нөхцөлийн нэг тал хасагдсан ч үр дүн өөрчлөгдөхгүй байна.
+
+### B2: Зааг утгын тестүүд
+
+Нэмсэн тестүүд:
+- `letterGrade`: 100, 90/89.99, 80/79.99, 70/69.99, 60/59.99, 0 ба гаднах -0.01, 100.01 exception.
+- `gpa([95, 85, 75, 65, 30]) = 2.0`: switch-ийн A-F бүх дүн нэг массивт.
+- `scholarship`: `(3.8, 15)=100`, `(3.79, 15)=70`, `(3.8, 14)=70`; `(3.4, 12)=70`, `(3.39, 12)=50`, `(3.4, 11)=50`; `(3.0, 0)=50`, `(2.99, 0)=0`; оролтын хязгаар `(0, 0)=0`, `(4.0, 0)=50`, `(-0.1, 10)` ба `(4.01, 10)` exception.
+
+```bash
+mvn test-compile org.pitest:pitest-maven:mutationCoverage 2>&1 | tee results/pit-B2.txt
+```
+
+[results/pit-B2.txt](results/pit-B2.txt):
+
+```
+>> Line Coverage (for mutated classes only): 25/25 (100%)
+>> Generated 63 mutations Killed 63 (100%)
+>> Mutations with no coverage 0. Test strength 100%
+```
+
+![PIT эцсийн тайлан](pit-B2.png)
+
+| Хэмжилт | Killed | Mutation Coverage |
+|---|---|---|
+| Эхлэл ([pit-start.txt](results/pit-start.txt)) | 17 / 63 | 27% |
+| B1 ([pit-B1.txt](results/pit-B1.txt)) | 45 / 63 | 71% |
+| B2 ([pit-B2.txt](results/pit-B2.txt)) | 63 / 63 | 100% |
+
+Хэсэг A-д бүгдийг "тест дутуу" гэж ангилсан нь зөв байсан: B2-ын дараа нэг ч амьд мутант үлдээгүй тул equivalent гэж хасах зүйл гарсангүй. Line coverage гурван хэмжилтэд бүгд 25/25 байсан.
