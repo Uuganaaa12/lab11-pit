@@ -64,3 +64,23 @@ Line coverage 100% ч 63 мутантын 46 нь амьд үлдсэн. Тес�
 | 52, 53, 54 | replaced int return with 0 for scholarship | 3 | Тест дутуу | 0 нь хүчинтэй хувь тул `assertTrue(0 <= s <= 100)` давна. | 100, 70, 50 яг утга |
 
 Нийт 2+4+8+5+1+2+1+2+1+2+6+6+3+3 = 46. Equivalent гэж ангилсан мутант байхгүй: бүгд ямар нэг оролтод буцаах утга эсвэл exception-ийг өөрчилдөг. Ялгаа нь зөвхөн тестүүд яг утга шалгадаггүй (B1) ба заагийн оролт байхгүй (B2) байгаад.
+
+## Хэсэг B: Тестүүдээ хүчтэй болгох
+
+### B1: Assertion-уудыг яг утгатай болгосон
+
+Оролтуудыг хэвээр нь үлдээж `assertNotNull`, `assertTrue(муж)`-ийг `assertEquals` болгосон: `letterGrade(95)="A"`, ..., `letterGrade(30)="F"`; `gpa([95, 85])=3.5`, `gpa([75, 65])=1.5`, `gpa([40])=0.0`; `scholarship(3.9, 16, false)=100`, `(3.5, 13)=70`, `(3.1, 5)=50`, `(2.0, 1)=0`, `(4.0, 20, true)=0`.
+
+```bash
+mvn test-compile org.pitest:pitest-maven:mutationCoverage 2>&1 | tee results/pit-B1.txt
+```
+
+[results/pit-B1.txt](results/pit-B1.txt):
+
+```
+>> Line Coverage (for mutated classes only): 25/25 (100%)
+>> Generated 63 mutations Killed 45 (71%)
+>> Mutations with no coverage 0. Test strength 71%
+```
+
+27% -> 71%. "replaced return value", subtraction, switch, 51-р мөрийн зөрчлийн мутантууд бүгд үхсэн. Үлдсэн 18 нь бүгд зааг: 20, 23-26, 48, 52-54-р мөрийн boundary, мөн 48-р мөрийн `gpa < 0`, 52-53-р мөрийн нэг талын нөхцөл (жишээ нь кредитийн шалгалт) алгасагдсан "with true" мутантууд. Тестийн оролтууд заагаас хол (3.9/16, 3.5/13) учраас нөхцөлийн нэг тал хасагдсан ч үр дүн өөрчлөгдөхгүй байна.
