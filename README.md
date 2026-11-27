@@ -41,3 +41,26 @@ mvn test-compile org.pitest:pitest-maven:mutationCoverage 2>&1 | tee results/pit
 ```
 
 Line coverage 100% ч 63 мутантын 46 нь амьд үлдсэн. Тестүүд мөр бүрийг ажиллуулдаг ч `assertNotNull`, `assertTrue(0 <= x <= 100)` гэх мэт үр дүнгийн утгыг шалгадаггүй тул код буруу утга буцаасан ч тест унахгүй. Хамралт нь код ажилласан эсэхийг л хэлдэг, тест алдааг барьж чадах эсэхийг хэлдэггүй.
+
+## Хэсэг A: Амьд мутантуудын ангилал
+
+46 амьд мутантыг PIT-ийн тайлангаас (`target/pit-reports/mn.edu.must.sqat/ScholarshipCalculator.java.html`) мөр мөрөөр нь үзэв. "removed conditional ... with true" нь тухайн нөхцөлийг үргэлж үнэн болгож шалгалтыг алгасдаг, "with false" нь үргэлж худал болгодог гэдгийг `javap -c`-ээр шалгаж харсан.
+
+| Мөр | Мутаци (PIT-ийн тайлбар) | Тоо | Ангилал | Үндэслэл | Арга хэмжээ |
+|---|---|---|---|---|---|
+| 20 | changed conditional boundary (`score < 0` -> `<= 0`, `score > 100` -> `>= 100`) | 2 | Тест дутуу | 0 ба 100 хүчинтэй оноо тул мутант тэдгээрт exception шиднэ, зан төлөв өөрчлөгдөнө. | `letterGrade(0)="F"`, `letterGrade(100)="A"` |
+| 23-26 | changed conditional boundary (`>= 90` -> `> 90` гэх мэт) | 4 | Тест дутуу | 90, 80, 70, 60 яг заагийн оноонд өөр үсэг буцна. | 90/89.99, 80/79.99, 70/69.99, 60/59.99 тест |
+| 23-26 | removed conditional - replaced comparison check with true/false | 8 | Тест дутуу | Нөхцөл үргэлж үнэн/худал болж буруу үсэг буцаадаг ч `assertNotNull` үүнийг барихгүй. | `assertEquals("A", ...)` гэх мэт яг утга |
+| 23-27 | replaced return value with "" for letterGrade | 5 | Тест дутуу | Хоосон мөр null биш тул `assertNotNull` давна, бодит үр дүн өөр. | Яг үсгийг шалгах |
+| 36 | Changed switch default to be first case | 1 | Тест дутуу | "A" дүн default руу орж 0 оноо нэмэгдэнэ, голч буурна. | `gpa([95, 85]) = 3.5` яг утга |
+| 38, 40 | Replaced double addition with subtraction (B: +3, D: +1) | 2 | Тест дутуу | Голч өөрчлөгдсөн ч 0-4 мужид үлддэг тул `assertTrue(муж)` давна. | `gpa` яг утгаар, B ба D-тэй массив |
+| 44 | replaced double return with 0.0d for gpa | 1 | Тест дутуу | 0.0 мужид багтана, бодит голч өөр. | `gpa` яг утга |
+| 48 | changed conditional boundary (`gpa < 0` -> `<= 0`, `credits < 0` -> `<= 0`) | 2 | Тест дутуу | gpa 0 ба кредит 0 хүчинтэй оролт, мутант тэдэнд exception шиднэ. | `scholarship(0, 0, false) = 0` |
+| 48 | removed conditional - replaced comparison check with true (`gpa < 0` шалгалт алга) | 1 | Тест дутуу | Сөрөг голчтой тест байхгүй тул шалгалт хасагдсаныг мэдэхгүй. | `scholarship(-0.1, 10, false)` throw |
+| 51 | removed conditional - replaced equality check with true/false | 2 | Тест дутуу | Зөрчил үл тоомсорлоход 100 буцна, үргэлж зөрчилтэй бол бүгд 0, хоёулаа 0-100 мужид. | Зөрчилтэй = 0, зөрчилгүй = 100 яг утга |
+| 52 | boundary x2, removed conditional true x2, false x2 | 6 | Тест дутуу | 3.8 / 15 заагт 100 эсвэл 70 болж өөрчлөгдөнө, мужийн шалгалт ялгахгүй. | `(3.8, 15)=100`, `(3.79, 15)=70`, `(3.8, 14)=70` |
+| 53 | boundary x2, removed conditional true x2, false x2 | 6 | Тест дутуу | 3.4 / 12 заагт 70 эсвэл 50 болж өөрчлөгдөнө. | `(3.4, 12)=70`, `(3.39, 12)=50`, `(3.4, 11)=50` |
+| 54 | boundary, removed conditional true/false | 3 | Тест дутуу | 3.0 заагт 50 эсвэл 0 болно. | `(3.0, 0)=50`, `(2.99, 0)=0` |
+| 52, 53, 54 | replaced int return with 0 for scholarship | 3 | Тест дутуу | 0 нь хүчинтэй хувь тул `assertTrue(0 <= s <= 100)` давна. | 100, 70, 50 яг утга |
+
+Нийт 2+4+8+5+1+2+1+2+1+2+6+6+3+3 = 46. Equivalent гэж ангилсан мутант байхгүй: бүгд ямар нэг оролтод буцаах утга эсвэл exception-ийг өөрчилдөг. Ялгаа нь зөвхөн тестүүд яг утга шалгадаггүй (B1) ба заагийн оролт байхгүй (B2) байгаад.
